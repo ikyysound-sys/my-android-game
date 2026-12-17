@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#091720">
+<title>STRIKER — Jalan Menuju Legenda</title>
+<style>
+:root{--bg:#091720;--card:#122b38;--line:#294654;--text:#edf6fa;--muted:#9bb2bf;--lime:#bcff78}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:14px system-ui,sans-serif}
+header,main{max-width:1050px;margin:auto;padding:16px}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.logo{font-size:27px;font-weight:950;letter-spacing:3px}
+small,.muted{color:var(--muted)}.eyebrow{font-size:10px;letter-spacing:2px;color:var(--lime)}
+button,input,select,textarea{font:inherit}
+button{border:0;border-radius:11px;background:var(--lime);color:#172514;padding:13px;font-weight:800;cursor:pointer}
+button.alt{background:#274653;color:white}button.danger{background:#713c45;color:white}
+button:disabled{opacity:.4;cursor:default}
+input,select,textarea{width:100%;padding:13px;background:#091b26;color:white;border:1px solid var(--line);border-radius:10px;margin:8px 0 15px}
+textarea{min-height:140px}
+nav{display:flex;gap:7px;overflow:auto;padding:10px 0 15px;position:sticky;top:0;background:var(--bg);z-index:5}
+nav button{white-space:nowrap;background:#183440;color:#a9bfca}nav button.active{background:var(--lime);color:#142510}
+.card{padding:18px;background:linear-gradient(135deg,#163442,#0e2430);border:1px solid var(--line);border-radius:17px;margin-bottom:13px}
+h1,h2,h3,p{margin-top:0}h1{font-size:30px;margin-bottom:8px}h2{font-size:22px}h3{font-size:16px}p{line-height:1.65}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.stat{background:#091d28;border-radius:10px;padding:12px}.stat b{font-size:22px;display:block;margin-top:6px}
+.row{display:flex;flex-wrap:wrap;gap:9px;align-items:center}.between{justify-content:space-between}
+.bar{height:6px;background:#294551;border-radius:8px;margin:8px 0 15px;overflow:hidden}.bar i{display:block;height:100%;background:var(--lime)}
+.entry{padding:12px 0;border-bottom:1px solid var(--line);line-height:1.65}
+.badge{font-size:11px;border:1px solid #52654d;border-radius:20px;padding:7px 10px;color:var(--lime)}
+.hidden{display:none!important}
+.modal{position:fixed;inset:0;z-index:20;background:#030c13ed;display:flex;align-items:center;justify-content:center;padding:18px;overflow:auto}
+.modal .card{max-width:500px;width:100%;margin:auto}
+#stadium{height:330px;background:radial-gradient(ellipse,#285a43,#081722);border-radius:14px;overflow:hidden}
+#stadium canvas{display:block}
+.score{font-size:44px;letter-spacing:6px;font-weight:950;text-align:center}
+.center{text-align:center}#comment{min-height:75px;padding:15px 0;color:var(--lime)}
+table{width:100%;border-collapse:collapse;font-size:13px}td,th{padding:11px 6px;border-bottom:1px solid var(--line);text-align:left}
+.mine{color:var(--lime);background:#234334}
+.note{color:var(--muted);font-size:12px;line-height:1.65}
+#toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--lime);color:#142510;padding:14px;border-radius:12px;z-index:30;max-width:92%}
+@media(max-width:650px){.grid{grid-template-columns:1fr}header,main{padding:12px}.stat{padding:9px}.stat b{font-size:19px}#stadium{height:280px}}
+</style>
+</head>
+<body>
+<header>
+<div><div class="logo">STRIKER<span style="color:#bcff78">.</span></div><div class="eyebrow">JALAN MENUJU LEGENDA</div></div>
+<span id="date" class="badge">KARIER BARU</span>
+</header>
+<main>
+<nav id="nav"></nav>
+<section id="home"></section>
+<section id="training" class="hidden"></section>
+<section id="life" class="hidden"></section>
+<section id="match" class="hidden">
+<div class="card">
+<div id="fixture" class="eyebrow center">HARI PERTANDINGAN</div>
+<div id="score" class="score">0 : 0</div>
+<p id="clock" class="center muted">Menunggu sepak mula</p>
+<div id="stadium"><p id="graphicStatus" style="padding:20px">Menyiapkan stadion 3D…</p></div>
+<div id="comment">Selesaikan persiapan pekan ini untuk bertanding.</div>
+<div class="row">
+<button id="play">Mulai pertandingan</button>
+<button class="alt" id="speed">Kecepatan ×1</button>
+<button class="alt" id="camera">Ganti kamera</button>
+</div>
+</div>
+<div id="matchStats"></div><div id="break"></div><div id="report"></div>
+</section>
+<section id="league" class="hidden"></section>
+<section id="market" class="hidden"></section>
+<section id="journal" class="hidden"></section>
+</main>
+<div id="setup" class="modal">
+<div class="card">
+<div class="eyebrow">KISAHMU DIMULAI DI SINI</div>
+<h1>Dari akademi.<br>Menuju legenda.</h1>
+<p class="muted">Usiamu 16 tahun. Bakat saja tidak cukup. Tentukan latihan, jaga kehidupanmu, dan rebut tempat di tim utama.</p>
+<label>Nama pemain</label><input id="playerName" value="Rydan" maxlength="25">
+<label>Posisi</label><select id="position">
+<option value="ST">Penyerang tengah</option>
+<option value="LW">Sayap kiri</option>
+<option value="CAM">Gelandang serang</option>
+</select>
+<label>Latar belakang</label><select id="background">
+<option value="worker">Pekerja keras — disiplin dan fisik</option>
+<option value="street">Bakat jalanan — teknik dan kecepatan</option>
+<option value="academy">Didikan akademi — operan dan kepercayaan pelatih</option>
+</select>
+<button id="create" style="width:100%">Mulai perjalanan</button>
+<p class="note" style="margin-top:12px">Klub dan tokoh fiktif. Progres tersimpan di perangkat ini.</p>
+</div>
+</div>
+<div id="backupModal" class="modal hidden">
+<div class="card"><h2>Cadangan karier</h2>
+<p class="muted">Salin kode ini ke catatan pribadi. Untuk memulihkan karier, tempel kode cadangan di kotak yang sama.</p>
+<textarea id="backupCode" spellcheck="false"></textarea>
+<div class="row"><button id="copy">Salin kode</button><button class="alt" id="restore">Pulihkan</button><button class="alt" onclick="closeBackup()">Tutup</button></div>
+</div>
+</div>
+<div id="toast" class="hidden"></div>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const KEY='striker-id-career-3';
+const clubs=[
+{name:'Garuda Muda',power:48,wage:1500000},
+{name:'Persada Timur',power:54,wage:2300000},
+{name:'Samudra FC',power:60,wage:3500000},
+{name:'Bara United',power:66,wage:5500000},
+{name:'Rajawali Selatan',power:72,wage:8000000},
+{name:'Cakrawala FC',power:78,wage:12000000},
+{name:'Mahkota Nusantara',power:84,wage:18000000},
+{name:'Bintang Metropolitan',power:90,wage:27000000}
+];
+const attributes={pace:'Kecepatan',finish:'Penyelesaian',pass:'Operan',tech:'Teknik',physical:'Fisik',vision:'Visi'};
+const positions={ST:'Penyerang tengah',LW:'Sayap kiri',CAM:'Gelandang serang'};
+const tabs={home:'Karier',training:'Latihan',life:'Kehidupan',match:'Pertandingan',league:'Liga',market:'Kontrak',journal:'Catatan'};
+let s=null,game=null,visual=null,tab='home',speed=1,cameraMode=0,toastTimer;
+const clamp=(v,a=0,b=100)=>Math.max(a,Math.min(b,v));
+const rnd=(a,b)=>a+Math.random()*(b-a);
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const esc=x=>String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const money=n=>'Rp'+Math.round(n).toLocaleString('id-ID');
+const compact=n=>Math.abs(n)>=1e6?'Rp'+(n/1e6).toFixed(1)+' jt':money(n);
+const stat=(l,v)=>`<div class="stat"><small>${l}</small><b>${v}</b></div>`;
+const meter=(l,v)=>`<div class="row between"><span>${l}</span><b>${Math.round(v)}</b></div><div class="bar"><i style="width:${clamp(v)}%"></i></div>`;
+function toast(text){$('toast').textContent=text;$('toast').classList.remove('hidden');clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').classList.add('hidden'),3300)}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(s))}catch(e){toast('Penyimpanan gagal. Buat cadangan karier.')} }
+function log(text,type='Karier'){s.logs.unshift({time:`Musim ${s.season} · Pekan ${s.week}`,type,text});s.logs=s.logs.slice(0,100)}
+function news(text){s.news.unshift(text);s.news=s.news.slice(0,15)}
+function overall(){
+const weights=s.pos==='ST'?[.14,.34,.1,.2,.14,.08]:s.pos==='LW'?[.28,.17,.14,.25,.08,.08]:[.09,.1,.3,.21,.08,.22];
+return Math.round(Object.keys(attributes).reduce((v,k,i)=>v+s.attrs[k]*weights[i],0));
+}
+function makeSchedule(){
+const ids=[0,1,2,3,4,5,6,7],rounds=[];
+for(let r=0;r<7;r++){
+let games=[];
+for(let i=0;i<4;i++)games.push(r%2?[ids[7-i],ids[i]]:[ids[i],ids[7-i]]);
+rounds.push(games);ids.splice(1,0,ids.pop());
+}
+return rounds.concat(rounds.map(round=>round.map(([a,b])=>[b,a])));
+}
+const schedule=makeSchedule();
+function emptyTable(){return clubs.map((c,id)=>({id,played:0,pts:0,gf:0,ga:0}))}
+function standings(){return [...s.table].sort((a,b)=>b.pts-a.pts||(b.gf-b.ga)-(a.gf-a.ga)||b.gf-a.gf)}
+function fixture(){return schedule[s.week-1].find(pair=>pair.includes(s.club))}
+function selection(){return s.injury?0:clamp(.3+s.trust/170+(overall()-clubs[s.club].power)/120+(s.energy-65)/220,.08,.96)}
+function livingCost(){return 350000+s.club*200000}
+function showTab(id){
+tab=id;
+Object.keys(tabs).forEach(k=>$(k).classList.toggle('hidden',k!==id));
+document.querySelectorAll('[data-tab]').forEach(b=>b.classList.toggle('active',b.dataset.tab===id));
+if(id==='match')setTimeout(()=>visual?.resize(),50);
+}
+$('nav').innerHTML=Object.entries(tabs).map(([id,label])=>`<button data-tab="${id}" class="${id==='home'?'active':''}">${label}</button>`).join('');
+$('nav').onclick=e=>{if(e.target.dataset.tab)showTab(e.target.dataset.tab)};
+
+const events=[
+{title:'Ajakan teman lama',text:'Teman-temanmu mengajak keluar malam. Besok ada kegiatan klub.',choices:[
+{label:'Bertemu sebentar, pulang cepat',effects:{morale:8,energy:-5},result:'Pertemanan tetap terjaga tanpa banyak kehilangan istirahat.'},
+{label:'Tidur lebih awal',effects:{energy:12,discipline:3,morale:-2},result:'Kamu memilih mempersiapkan tubuh.'},
+{label:'Ikut sampai larut',effects:{morale:16,energy:-22,discipline:-7,trust:-5},result:'Malam menyenangkan, tetapi kelelahanmu terlihat oleh pelatih.'}]},
+{title:'Pertanyaan wartawan',text:'Seorang wartawan bertanya apakah kamu pantas mendapat lebih banyak menit bermain.',choices:[
+{label:'Saya buktikan lewat latihan',effects:{trust:7,discipline:3},result:'Pelatih menghargai sikap profesionalmu.'},
+{label:'Saya siap menjadi bintang',effects:{rep:3,morale:6,trust:-3},result:'Pernyataanmu menjadi sorotan media.'},
+{label:'Saya menghormati keputusan pelatih',effects:{trust:4,morale:2},result:'Jawaban tenangmu meredakan spekulasi.'}]},
+{title:'Tawaran sponsor lokal',text:'Merek sepatu mengundangmu melakukan syuting iklan di sela jadwal klub.',choices:[
+{label:'Terima tawaran iklan',effects:{cash:2500000,rep:3,energy:-10,trust:-3},result:'Sponsor membayar Rp2,5 juta. Jadwalmu semakin padat.'},
+{label:'Fokus pada latihan',effects:{trust:6,sharp:5,discipline:2},result:'Kamu mendahulukan perkembangan di lapangan.'}]},
+{title:'Pesan dari keluarga',text:'Keluargamu rindu. Mereka ingin mendengar kabar perjalananmu di klub.',choices:[
+{label:'Pulang menemui keluarga',effects:{cash:-250000,morale:15,energy:-6},result:'Waktu bersama keluarga menguatkan semangatmu.'},
+{label:'Kirim bantuan Rp500 ribu',effects:{cash:-500000,morale:10},result:'Bantuanmu membuat keluarga merasa diperhatikan.'},
+{label:'Telepon setelah latihan',effects:{morale:7},result:'Percakapan hangat membuatmu lebih tenang.'}]},
+{title:'Bimbingan kapten',text:'Kapten menawarkan sesi tambahan untuk mempelajari pergerakan tanpa bola.',choices:[
+{label:'Ikut belajar bersama kapten',effects:{vision:1.5,pass:1,energy:-12,trust:4},result:'Kamu memahami cara membaca ruang dengan lebih baik.'},
+{label:'Utamakan pemulihan',effects:{energy:12,discipline:2},result:'Kamu menjaga tubuh agar siap bertanding.'}]},
+{title:'Kritik di media sosial',text:'Sebuah unggahan mengejek performamu. Kolom komentarnya ramai.',choices:[
+{label:'Abaikan dan terus bekerja',effects:{discipline:4,sharp:4},result:'Kamu memilih menjawab kritik lewat permainan.'},
+{label:'Balas dengan percaya diri',effects:{rep:3,morale:4,trust:-4},result:'Balasanmu viral. Staf klub meminta kamu lebih berhati-hati.'},
+{label:'Istirahat dari media sosial',effects:{morale:9,rep:-1},result:'Pikiranmu lebih tenang setelah menjauh dari linimasa.'}]}
+];
+function newEvent(){s.event={id:Math.floor(Math.random()*events.length),done:false}}
+function chooseLife(index){
+if(game||s.event.done)return;
+const choice=events[s.event.id].choices[index];if(!choice)return;
+if(choice.effects.cash<0&&s.cash<-choice.effects.cash)return toast('Saldo belum cukup.');
+Object.entries(choice.effects).forEach(([k,v])=>{
+if(k in s.attrs)s.attrs[k]=clamp(s.attrs[k]+v,1,99);
+else if(k==='cash')s.cash+=v;
+else s[k]=clamp(s[k]+v);
+});
+s.event.done=true;log(choice.result,'Kehidupan');save();render();toast(choice.result);
+}
+function render(){
+if(!s)return;
+$('setup').classList.add('hidden');
+$('date').textContent=`MUSIM ${s.season} · PEKAN ${s.week}`;
+const club=clubs[s.club],ovr=overall(),rank=standings().findIndex(t=>t.id===s.club)+1;
+const avg=s.stats.apps?(s.stats.ratings/s.stats.apps).toFixed(1):'—';
+const [home,away]=fixture();
+$('home').innerHTML=`
+<div class="card"><div class="eyebrow">${esc(club.name)} · ${positions[s.pos]}</div>
+<h1>${esc(s.name)}</h1><p class="muted">Usia ${s.age} · ${s.rep<20?'Bakat akademi':s.rep<45?'Pemain berkembang':s.rep<75?'Bintang liga':'Ikon sepak bola'}</p>
+<div class="stats">${stat('Kemampuan',ovr)}${stat('Reputasi',Math.round(s.rep))}${stat('Saldo',compact(s.cash))}</div></div>
+<div class="grid"><div class="card"><h3>Kondisi pemain</h3>
+${meter('Kebugaran',s.energy)}${meter('Ketajaman',s.sharp)}${meter('Moral',s.morale)}${meter('Kepercayaan pelatih',s.trust)}
+<p class="note">${s.injury?`Cedera: absen ${s.injury} pertandingan lagi.`:`Peluang dimainkan: ${Math.round(selection()*100)}%.`}</p></div>
+<div class="card"><h3>Statistik musim</h3><div class="stats">${stat('Penampilan',s.stats.apps)}${stat('Gol',s.stats.goals)}${stat('Asis',s.stats.assists)}${stat('Nilai rata-rata',avg)}${stat('Posisi klub',rank+'/8')}${stat('Penggemar',s.fans.toLocaleString('id-ID'))}</div>
+<p class="note" style="margin-top:14px">Total karier: ${s.career.apps} pertandingan, ${s.career.goals} gol, ${s.career.assists} asis.</p></div></div>
+<div class="card"><div class="eyebrow">PERTANDINGAN BERIKUTNYA · ${home===s.club?'KANDANG':'TANDANG'}</div>
+<h2>${clubs[home].name} vs ${clubs[away].name}</h2>
+<p class="muted">${s.prepared?'Persiapan selesai. Saatnya membuktikan diri.':'Tentukan program latihan atau pemulihan untuk pekan ini.'}</p>
+<div class="row"><button onclick="showTab('${s.prepared?'match':'training'}')">${s.prepared?'Ke pertandingan':'Siapkan pekan ini'}</button><button class="alt" onclick="showTab('life')">${s.event.done?'Kabar kehidupan':'Ada keputusan kehidupan'}</button></div></div>
+<div class="card"><small>PESAN PELATIH ARMAN</small><p style="margin:10px 0 0">${s.injury?'Jangan terburu-buru kembali. Pulihkan tubuhmu terlebih dahulu.':s.energy<45?'Kondisimu menurun. Pertimbangkan pemulihan.':s.trust<55?'Tempat di tim utama harus direbut lewat kerja keras dan disiplin.':'Saya percaya padamu. Bantu tim dan pilih keputusan yang tepat.'}</p></div>`;
+const disabled=s.prepared||game?'disabled':'';
+$('training').innerHTML=`<div class="card"><h2>Tempa kemampuanmu</h2><p class="muted">Pilih satu program utama setiap pekan. Perkembangan melambat ketika atribut semakin tinggi.</p>
+${Object.entries(s.attrs).map(([k,v])=>meter(attributes[k],v)).join('')}${meter('Disiplin',s.discipline)}</div>
+<div class="grid">${[
+['finish','Penyelesaian akhir','Penyelesaian meningkat · Kebugaran −17'],
+['tech','Kontrol dan operan','Teknik dan operan meningkat · Kebugaran −16'],
+['physical','Kecepatan dan kekuatan','Kecepatan dan fisik meningkat · Kebugaran −19'],
+['vision','Analisis video','Visi meningkat · Ketajaman +8 · Kebugaran −6'],
+['team','Latihan bersama tim','Operan meningkat · Kepercayaan +7 · Kebugaran −12'],
+['rest','Pemulihan total','Kebugaran +32 · Moral +6 · Ketajaman −3']
+].map(([id,title,desc])=>`<div class="card"><h3>${title}</h3><p class="muted">${desc}</p><button ${disabled} onclick="train('${id}')">${s.prepared?'Program sudah dipilih':'Pilih program'}</button></div>`).join('')}</div>`;
+const event=events[s.event.id];
+$('life').innerHTML=`
+<div class="card"><div class="eyebrow">DI LUAR LAPANGAN</div><h2>${event.title}</h2><p>${event.text}</p>
+${s.event.done?'<span class="badge">Keputusan sudah dibuat</span>':`<div class="row">${event.choices.map((c,i)=>`<button ${game?'disabled':''} class="${i?'alt':''}" onclick="chooseLife(${i})">${c.label}</button>`).join('')}</div>`}</div>
+<div class="grid"><div class="card"><h3>Kabar sepak bola</h3>${s.news.map(n=>`<div class="entry">${esc(n)}</div>`).join('')}</div>
+<div class="card"><h3>Pesan agen Dimas</h3><p>${s.offers.length?'Ada tawaran klub untukmu. Gaji lebih besar menarik, tetapi kamu harus membangun kepercayaan pelatih dari awal.':ovr<58?'Bangun kemampuan dan konsistensi terlebih dahulu. Klub besar memperhatikan performa, bukan hanya potensi.':'Saya terus memantau peluang transfer. Pertahankan penampilanmu.'}</p>
+<h3>Keuangan pribadi</h3><p class="muted">Gaji: ${money(s.wage)}/pekan<br>Biaya hidup: ${money(livingCost())}/pekan<br>Tabungan: ${money(s.cash)}</p></div></div>`;
+$('league').innerHTML=`<div class="card"><div class="eyebrow">LIGA NUSANTARA</div><h2>Klasemen musim ${s.season}</h2>
+<div style="overflow:auto"><table><thead><tr><th>#</th><th>Klub</th><th>Main</th><th>SG</th><th>Poin</th></tr></thead><tbody>
+${standings().map((t,i)=>`<tr class="${t.id===s.club?'mine':''}"><td>${i+1}</td><td>${clubs[t.id].name}</td><td>${t.played}</td><td>${t.gf-t.ga}</td><td><b>${t.pts}</b></td></tr>`).join('')}</tbody></table></div></div>
+<div class="card"><h3>Jadwal pekan ${s.week}</h3>${schedule[s.week-1].map(([a,b])=>`<div class="entry">${clubs[a].name} <small>vs</small> ${clubs[b].name}</div>`).join('')}
+<p class="note" style="margin-top:15px">Delapan klub, 14 pekan, kandang–tandang. Pertandingan klub lain disimulasikan setiap pekan.</p></div>`;
+$('market').innerHTML=`<div class="card"><h2>${club.name}</h2><div class="stats">${stat('Gaji/pekan',compact(s.wage))}${stat('Sisa kontrak',s.contract+' pekan')}${stat('Kekuatan klub',club.power)}</div>
+<p class="note" style="margin-top:15px">Bursa transfer: pekan 1–3 dan 8–10. Kontrak habis diperpanjang otomatis dalam prototipe ini.</p></div>
+<div class="card"><h3>Tawaran klub</h3>${s.offers.length?s.offers.map(o=>`<div class="entry"><h3>${clubs[o.club].name}</h3><p>Gaji ${money(o.wage)}/pekan<br>Bonus tanda tangan ${money(o.wage*2)}<br>Kontrak 28 pekan · Berlaku ${o.ttl} pertandingan</p><button ${game?'disabled':''} onclick="transfer(${o.club})">Terima kontrak</button></div>`).join(''):'<p class="muted">Belum ada tawaran aktif. Tingkatkan kemampuan dan reputasimu.</p>'}</div>`;
+$('journal').innerHTML=`<div class="card"><h2>Jejak perjalanan</h2><div class="row"><button onclick="openBackup()">Cadangkan / pulihkan</button><button class="danger" onclick="resetCareer()">Karier baru</button></div></div>
+<div class="card"><h3>Lemari penghargaan</h3>${s.awards.length?s.awards.map(a=>`<div class="entry">★ ${esc(a)}</div>`).join(''):'<p class="muted">Pencapaian pertamamu menunggu untuk ditulis.</p>'}</div>
+<div class="card">${s.logs.map(l=>`<div class="entry"><small>${esc(l.time)} · ${esc(l.type)}</small><br>${esc(l.text)}</div>`).join('')}</div>`;
+$('play').disabled=!s.prepared||!!game;
+if(!game)$('fixture').textContent=`${clubs[home].name} vs ${clubs[away].name}`;
+}
+$('create').onclick=()=>{
+const attrs={pace:47,finish:47,pass:47,tech:47,physical:47,vision:47};
+const pos=$('position').value,bg=$('background').value;
+attrs[pos==='ST'?'finish':pos==='LW'?'pace':'pass']+=9;
+if(bg==='worker')attrs.physical+=6;
+if(bg==='street'){attrs.tech+=5;attrs.pace+=3}
+if(bg==='academy'){attrs.pass+=4;attrs.vision+=4}
+s={version:3,name:
